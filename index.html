@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZ90 studio — Профессиональный фото- и видеоредактор</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" title="AZ90 studio — Профессиональная студия обработки фото и видео">
+          <span class="brand-icon" aria-hidden="true">AZ</span>
+          <div class="brand-text">
+            <span class="brand-name">AZ90 studio</span>
+            <span class="brand-sub">Фото и Видео</span>
+          </div>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="Режим студии">
+          <button id="modePhotoBtn" class="mode-btn active" type="button">📷 Фото</button>
+          <button id="modeVideoBtn" class="mode-btn" type="button">🎬 Видео</button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <label id="openPhotoLabel" class="btn btn-primary btn-sm" for="fileInput" title="Открыть фото с компьютера (или перетащите файл / Ctrl+V)">
+          <span>Открыть фото</span>
+        </label>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+
+        <label id="openVideoLabel" class="btn btn-primary btn-sm hidden" for="videoFileInput" title="Открыть видеофайл (MP4, WebM, MOV, OGG)">
+          <span>Открыть видео</span>
+        </label>
+        <input id="videoFileInput" type="file" accept="video/*" hidden />
+
+        <div class="dropdown-wrap">
+          <button id="demoMenuBtn" class="btn btn-ghost btn-sm" type="button" title="Загрузить встроенное демо для мгновенного тестирования">
+            Демо ▾
+          </button>
+          <div id="demoMenu" class="dropdown-menu hidden">
+            <div class="dropdown-section-label">Демо-фотографии</div>
+            <button type="button" class="dropdown-item" data-demo="landscape">
+              <strong>Горный закат</strong>
+              <span>Пейзаж с небом, тенями и водой — тест света, дымки и цвета</span>
+            </button>
+            <button type="button" class="dropdown-item" data-demo="portrait">
+              <strong>Студийный портрет</strong>
+              <span>Скинтон и боке — тест красочности, ретуши и дуотона</span>
+            </button>
+            <button type="button" class="dropdown-item" data-demo="neon">
+              <strong>Ночной город (Неон)</strong>
+              <span>Высокий контраст — тест шумоподавления, свечения и глитча</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-section-label">Демо-видео (60 FPS)</div>
+            <button type="button" class="dropdown-item" data-demo-video="synthwave">
+              <strong>Неоновый синтвейв</strong>
+              <span>Движущаяся сетка и солнце 80-х — тест VHS, скорости и цветокора</span>
+            </button>
+            <button type="button" class="dropdown-item" data-demo-video="cosmos">
+              <strong>Космическая туманность</strong>
+              <span>Частицы и орбиты — тест зума Кена Бёрнса, свечения и реверса</span>
+            </button>
+            <button type="button" class="dropdown-item" data-demo-video="waves">
+              <strong>Живые волны заката</strong>
+              <span>Анимированный градиент и ритм — тест титров и соцсетей 9:16</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <button id="undoBtn" class="btn btn-icon" type="button" disabled title="Отменить последнее действие (Ctrl+Z)">↶</button>
+        <button id="redoBtn" class="btn btn-icon" type="button" disabled title="Повторить отменённое действие (Ctrl+Y)">↷</button>
+
+        <div class="divider-v"></div>
+
+        <button id="splitToggleBtn" class="btn btn-ghost btn-sm" type="button" title="Включить интерактивную шторку сравнения «До / После»">
+          ◧ До / После
+        </button>
+        <button id="holdCompareBtn" class="btn btn-ghost btn-sm" type="button" title="Удерживайте нажатой, чтобы увидеть оригинал без обработки">
+          👁 Оригинал
+        </button>
+        <button id="resetAllBtn" class="btn btn-ghost btn-sm danger-text" type="button" title="Сбросить все настройки к исходному материалу">
+          ↺ Сбросить всё
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <div class="zoom-controls" title="Масштаб просмотра (колесо мыши)">
+          <button id="zoomOutBtn" class="btn btn-icon" type="button">−</button>
+          <span id="zoomLabel" class="zoom-label">100%</span>
+          <button id="zoomInBtn" class="btn btn-icon" type="button">+</button>
+          <button id="zoomFitBtn" class="btn btn-ghost btn-xs" type="button" title="Вписать кадр в экран">Вписать</button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <button id="guideBtn" class="btn btn-ghost btn-sm" type="button" title="Полный справочник всех функций фото и видео с кратким описанием">
+          ? Все функции
+        </button>
+        <button id="exportBtn" class="btn btn-accent btn-sm" type="button" disabled title="Сохранить готовое фото или отрендерить видео">
+          Экспорт ⤓
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Tool Rail -->
+      <aside class="tool-rail" aria-label="Инструменты холста">
+        <button class="tool-btn active" data-tool="pan" title="Просмотр и перемещение по увеличенному кадру (или зажмите Пробел)">
+          <span class="tool-ico">✋</span>
+          <span class="tool-lbl">Обзор</span>
+        </button>
+        <button class="tool-btn" data-tool="crop" title="Кадрирование: обрезка фото по краям или под формат 1:1, 16:9, 4:3">
+          <span class="tool-ico">✂</span>
+          <span class="tool-lbl">Обрезка</span>
+        </button>
+        <button class="tool-btn" data-tool="brush" title="Кисть: свободное рисование цветом поверх фото или видео">
+          <span class="tool-ico">🖌</span>
+          <span class="tool-lbl">Кисть</span>
+        </button>
+        <button class="tool-btn" data-tool="eraser" title="Ластик: стирает нарисованные кистью мазки">
+          <span class="tool-ico">🩹</span>
+          <span class="tool-lbl">Ластик</span>
+        </button>
+        <button class="tool-btn" data-tool="blurbrush" title="Цензура / Размытие кистью: локально размывает или пикселизирует области (лица, номера)">
+          <span class="tool-ico">💧</span>
+          <span class="tool-lbl">Цензура</span>
+        </button>
+        <button class="tool-btn" data-tool="heal" title="Ретушь пятен: маскирует мелкие дефекты и пылинки текстурой соседних пикселей">
+          <span class="tool-ico">✦</span>
+          <span class="tool-lbl">Ретушь</span>
+        </button>
+        <button class="tool-btn" data-tool="text" title="Текст / Титры: добавление надписей поверх фото или по таймингу в видео">
+          <span class="tool-ico">T</span>
+          <span class="tool-lbl">Текст</span>
+        </button>
+        <button class="tool-btn" data-tool="shape" title="Фигуры: стрелки, рамки и круги для выделения объектов">
+          <span class="tool-ico">⬔</span>
+          <span class="tool-lbl">Фигуры</span>
+        </button>
+        <button class="tool-btn" data-tool="eyedropper" title="Пипетка: показывает цвет пикселя (RGB/HEX), берёт цвет или настраивает баланс белого">
+          <span class="tool-ico">💉</span>
+          <span class="tool-lbl">Пипетка</span>
+        </button>
+      </aside>
+
+      <!-- Center Column (Viewport + Video Timeline) -->
+      <div class="center-column">
+        <section id="viewport" class="viewport">
+          <!-- Empty State -->
+          <div id="emptyState" class="empty-state">
+            <div class="empty-card">
+              <div class="empty-badge">AZ90 studio • Фото и Видео в браузере</div>
+              <h1>Загрузите фото или видео для обработки</h1>
+              <p>Перетащите файл сюда, вставьте изображение (<kbd>Ctrl+V</kbd>) или запустите встроенное демо. Вся обработка и монтаж выполняются локально.</p>
+              <div class="empty-actions">
+                <label class="btn btn-primary" for="fileInput">Открыть фото</label>
+                <label class="btn btn-accent" for="videoFileInput">Открыть видео</label>
+              </div>
+              <div class="empty-demos">
+                <button type="button" class="btn btn-ghost btn-sm" data-demo="landscape">Демо-фото: Пейзаж</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-demo="portrait">Демо-фото: Портрет</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-demo-video="synthwave">🎬 Демо-видео: Синтвейв</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-demo-video="cosmos">🎬 Демо-видео: Космос</button>
+              </div>
+              <button id="emptyGuideBtn" type="button" class="link-btn">Открыть полный справочник всех функций AZ90 studio →</button>
+            </div>
+          </div>
+
+          <!-- Canvas Stage -->
+          <div id="stageWrap" class="stage-wrap hidden">
+            <div id="stageTransform" class="stage-transform">
+              <canvas id="mainCanvas" class="main-canvas"></canvas>
+              <canvas id="overlayCanvas" class="overlay-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Active Tool Contextual Bar -->
+          <div id="toolContextBar" class="tool-context-bar hidden"></div>
+
+          <!-- Bottom Status HUD -->
+          <div id="statusHud" class="status-hud hidden">
+            <span id="hudDimensions">— × — px</span>
+            <span class="hud-sep">•</span>
+            <span id="hudPixelInfo">Наведите курсор на кадр</span>
+            <span class="hud-sep">•</span>
+            <span id="hudRenderTime">0 мс</span>
+          </div>
+        </section>
+
+        <!-- Video Timeline Dock (shown in Video Mode when a video is loaded) -->
+        <section id="videoTimelineDock" class="timeline-dock hidden" aria-label="Таймлайн видео">
+          <div class="timeline-controls">
+            <div class="tl-left">
+              <button id="vidPlayBtn" class="btn btn-primary btn-sm" type="button" title="Воспроизвести / Пауза (Space)">▶ Старт</button>
+              <button id="vidStepBackBtn" class="btn btn-icon btn-sm" type="button" title="На 1 кадр назад (←)">⏮</button>
+              <button id="vidStepFwdBtn" class="btn btn-icon btn-sm" type="button" title="На 1 кадр вперёд (→)">⏭</button>
+              <span id="vidTimeDisplay" class="mono tl-time">00:00.00 / 00:00.00</span>
+            </div>
+
+            <div class="tl-center">
+              <button id="vidSetInBtn" class="btn btn-ghost btn-xs" type="button" title="Установить точку начала обрезки (In) на текущем времени">[ Начало (In)</button>
+              <button id="vidSetOutBtn" class="btn btn-ghost btn-xs" type="button" title="Установить точку конца обрезки (Out) на текущем времени">Конец (Out) ]</button>
+              <button id="vidMuteBtn" class="btn btn-ghost btn-xs" type="button" title="Включить или отключить звук видео">🔊 Звук</button>
+              <button id="vidSnapBtn" class="btn btn-ghost btn-xs" type="button" title="Сделать стоп-кадр и открыть его в Фоторедакторе AZ90">📸 Стоп-кадр в Фото</button>
+            </div>
+
+            <div class="tl-right">
+              <span id="vidSpeedBadge" class="tl-badge">1.0×</span>
+            </div>
+          </div>
+
+          <div class="timeline-track-wrap" id="timelineTrackWrap">
+            <canvas id="filmstripCanvas" class="filmstrip-canvas" width="900" height="44"></canvas>
+            <div id="timelineTrimBox" class="timeline-trim-box"></div>
+            <div id="timelineSkipBox" class="timeline-skip-box hidden"></div>
+            <div id="timelinePlayhead" class="timeline-playhead"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Inspector Panel -->
+      <aside class="inspector" aria-label="Панель обработки">
+        <!-- Live Histogram -->
+        <div class="histogram-box">
+          <div class="histogram-header">
+            <span>Гистограмма RGB и яркости</span>
+            <span class="mini-hint" title="Показывает распределение теней (слева), средних тонов (центр) и светов (справа) по каналам R/G/B.">?</span>
+          </div>
+          <canvas id="histogramCanvas" width="280" height="66"></canvas>
+          <p class="histogram-caption">График теней, средних тонов и светов в реальном времени.</p>
+        </div>
+
+        <!-- Inspector Category Tabs (rendered dynamically based on Photo vs Video mode) -->
+        <nav id="inspectorTabs" class="inspector-tabs" role="tablist"></nav>
+
+        <!-- Inspector Tab Content -->
+        <div id="inspectorBody" class="inspector-body"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Photo Export Modal -->
+  <div id="exportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="exportTitle">Экспорт фотографии — AZ90 studio</h2>
+        <button id="closeExportBtn" class="btn btn-icon" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label for="exportFilename">Имя файла</label>
+          <input id="exportFilename" type="text" value="az90-edited" />
+        </div>
+        <div class="form-row">
+          <label for="exportFormat">Формат файла</label>
+          <select id="exportFormat">
+            <option value="image/png">PNG — без потерь качества, поддерживает прозрачность</option>
+            <option value="image/jpeg" selected>JPEG — компактный размер, идеален для фото</option>
+            <option value="image/webp">WebP — современный баланс размера и чёткости</option>
+          </select>
+        </div>
+        <div id="exportQualityRow" class="form-row">
+          <div class="row-between">
+            <label for="exportQuality">Качество сжатия</label>
+            <span id="exportQualityVal" class="mono">92%</span>
+          </div>
+          <input id="exportQuality" type="range" min="10" max="100" value="92" />
+          <p class="control-desc">Чем выше процент, тем чётче детали и больше размер файла.</p>
+        </div>
+        <div class="export-summary">
+          <div><span>Итоговое разрешение:</span> <strong id="exportResVal">—</strong></div>
+          <div><span>Ориентировочный размер:</span> <strong id="exportSizeVal">—</strong></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelExportBtn" class="btn btn-ghost" type="button">Отмена</button>
+        <button id="confirmExportBtn" class="btn btn-accent" type="button">Скачать фото</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Export Modal -->
+  <div id="videoExportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="vidExportTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="vidExportTitle">Рендер и экспорт видео — AZ90 studio</h2>
+        <button id="closeVidExportBtn" class="btn btn-icon" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label for="vidExportFilename">Имя видеофайла</label>
+          <input id="vidExportFilename" type="text" value="az90-video" />
+        </div>
+        <div class="form-row">
+          <label for="vidExportRes">Разрешение экспорта</label>
+          <select id="vidExportRes">
+            <option value="native">Оригинальное (сохранить размер холста)</option>
+            <option value="720" selected>HD 720p (быстрый рендер и отличная чёткость)</option>
+            <option value="480">SD 480p (максимально быстро и компактно)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="vidExportBitrate">Битрейт (качество видеопотока)</label>
+          <select id="vidExportBitrate">
+            <option value="8000000">Высокий (8 Мбит/с)</option>
+            <option value="4500000" selected>Оптимальный (4.5 Мбит/с)</option>
+            <option value="2000000">Компактный (2 Мбит/с)</option>
+          </select>
+        </div>
+        <div class="export-summary">
+          <div><span>Длительность с учётом обрезки и скорости:</span> <strong id="vidExportDurVal">—</strong></div>
+          <div><span>Формат вывода:</span> <strong>WebM (VP8/VP9 + Audio)</strong></div>
+        </div>
+        <div id="vidExportProgressWrap" class="hidden">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span id="vidExportStatusText">Идёт рендеринг кадров...</span>
+            <strong id="vidExportPct" class="mono">0%</strong>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="vidExportProgressFill" class="progress-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelVidExportBtn" class="btn btn-ghost" type="button">Отмена</button>
+        <button id="confirmVidExportBtn" class="btn btn-accent" type="button">Начать рендер видео</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature Guide Modal ("Все функции + краткое объяснение") -->
+  <div id="guideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="guideTitle">AZ90 studio — Все функции фото и видео</h2>
+          <p class="modal-sub">Полный справочник возможностей с кратким объяснением и быстрым переходом</p>
+        </div>
+        <button id="closeGuideBtn" class="btn btn-icon" type="button">✕</button>
+      </div>
+      <div class="guide-toolbar">
+        <input id="guideSearch" type="search" placeholder="Поиск по функциям (например: бумеранг, VHS, кривые, субтитры, резкость)..." />
+        <div id="guideFilterPills" class="guide-pills"></div>
+      </div>
+      <div id="guideList" class="guide-list"></div>
+    </div>
+  </div>
+
+  <!-- Hidden Video Elements for Playback & Custom Audio -->
+  <video id="hiddenVideoEl" playsinline crossorigin="anonymous" style="display:none"></video>
+  <audio id="customAudioEl" crossorigin="anonymous" style="display:none"></audio>
+
+  <!-- Modular Scripts -->
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/demos.js"></script>
+  <script defer src="js/filters.js"></script>
+  <script defer src="js/geometry.js"></script>
+  <script defer src="js/canvas-engine.js"></script>
+  <script defer src="js/video-engine.js"></script>
+  <script defer src="js/tools.js"></script>
+  <script defer src="js/curves.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
